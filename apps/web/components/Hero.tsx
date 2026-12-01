@@ -47,15 +47,10 @@ export function Hero({ profileData }: HeroProps) {
     };
   }, []);
 
-  // Ensure the longer tagline is displayed in the hero section and role is concise
-  const isLongTagline = (text?: string | null) =>
-    (text && text.length > 25) || text?.includes("\n") || text?.toLowerCase().includes("frontend");
-
-  const heroTagline = isLongTagline(headline)
-    ? headline
-    : isLongTagline(bio)
-    ? bio
-    : "Building the frontend you see\nand the backend you don't.";
+  const heroTagline =
+    (bio && bio.trim().length > 0 ? bio : null) ||
+    (headline && headline.trim().length > 0 ? headline : null) ||
+    "Building the frontend you see\nand the backend you don't.";
 
   return (
     <section className="w-full max-w-7xl mx-auto px-6 sm:px-10 py-8 sm:py-16 lg:py-24 flex-1 flex flex-col justify-center relative">

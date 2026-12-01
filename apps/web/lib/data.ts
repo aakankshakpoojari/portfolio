@@ -1,10 +1,36 @@
-import { db, profile, education, experience, projects, skills, asc, desc, eq, type Education, type Experience, type Project, type Skill } from "@portfolio/db";
+import {
+  db,
+  profile,
+  education,
+  experience,
+  projects,
+  skills,
+  achievements,
+  hackathons,
+  socialLinks,
+  asc,
+  desc,
+  eq,
+  type Education,
+  type Experience,
+  type Project,
+  type Skill,
+  type Achievement,
+  type Hackathon,
+  type SocialLink,
+} from "@portfolio/db";
 
 export async function getProfile() {
   try {
     const records = await db.select().from(profile).limit(1);
     if (records.length > 0) {
-      return records[0];
+      const p = records[0];
+      return {
+        ...p,
+        profileImageUrl: p.profileImageUrl?.trim() || null,
+        aboutImageUrl: p.aboutImageUrl?.trim() || null,
+        resumeUrl: p.resumeUrl?.trim() || null,
+      };
     }
   } catch (error) {
     console.error("Error fetching profile from database:", error);
@@ -20,6 +46,15 @@ export async function getProfile() {
     profileImageUrl: "",
     resumeUrl: null,
     email: "aakanksha@example.com",
+    aboutHeading: "About Aakanksha",
+    aboutShortBio:
+      "Computer Science undergraduate skilled in DSA and full-stack development, experienced in building RESTful APIs, scalable applications, and database-driven systems using Java, Python, JavaScript, React, Node.js, and PostgreSQL.",
+    aboutExpandedHeading: "Hey, I'm Aakanksha.",
+    aboutBio1:
+      "I’m a Computer Science undergraduate with a strong foundation in DSA and full-stack development, experienced in building RESTful APIs, scalable applications, and database-driven systems using Java, Python, JavaScript, React, Node.js, and PostgreSQL.",
+    aboutBio2:
+      "I love turning complex computational challenges into elegant, efficient, and resilient software. When I'm not coding or participating in hackathons, you can find me exploring new web frameworks, practicing algorithmic problem solving, or experimenting with creative design interactions.",
+    aboutImageUrl: "/myimage.jpeg",
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -260,4 +295,40 @@ export async function getSkills(): Promise<Skill[]> {
     { id: "14", name: "Git", category: "Tools", icon: null, displayOrder: 14, createdAt: new Date(), updatedAt: new Date() },
     { id: "15", name: "Linux", category: "Tools", icon: null, displayOrder: 15, createdAt: new Date(), updatedAt: new Date() },
   ];
+}
+
+export async function getAchievements(): Promise<Achievement[]> {
+  try {
+    return await db
+      .select()
+      .from(achievements)
+      .orderBy(asc(achievements.displayOrder), desc(achievements.createdAt));
+  } catch (error) {
+    console.error("Error fetching achievements from database:", error);
+    return [];
+  }
+}
+
+export async function getHackathons(): Promise<Hackathon[]> {
+  try {
+    return await db
+      .select()
+      .from(hackathons)
+      .orderBy(asc(hackathons.displayOrder), desc(hackathons.createdAt));
+  } catch (error) {
+    console.error("Error fetching hackathons from database:", error);
+    return [];
+  }
+}
+
+export async function getSocialLinks(): Promise<SocialLink[]> {
+  try {
+    return await db
+      .select()
+      .from(socialLinks)
+      .orderBy(asc(socialLinks.displayOrder));
+  } catch (error) {
+    console.error("Error fetching social links from database:", error);
+    return [];
+  }
 }

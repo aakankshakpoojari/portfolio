@@ -3,14 +3,20 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Education, Experience } from "@portfolio/db";
+import type { Education, Experience, SocialLink } from "@portfolio/db";
 
 interface AboutSectionProps {
   name?: string;
-  profileImageUrl?: string | null;
+  aboutImageUrl?: string | null;
   resumeUrl?: string | null;
+  aboutHeading?: string | null;
+  aboutShortBio?: string | null;
+  aboutExpandedHeading?: string | null;
+  aboutBio1?: string | null;
+  aboutBio2?: string | null;
   educationList: Education[];
   experienceList: Experience[];
+  socialLinks?: SocialLink[];
 }
 
 type DetailModalItem =
@@ -20,24 +26,54 @@ type DetailModalItem =
 
 export function AboutSection({
   name = "Aakanksha",
-  profileImageUrl,
+  aboutImageUrl,
   resumeUrl,
+  aboutHeading,
+  aboutShortBio,
+  aboutExpandedHeading,
+  aboutBio1,
+  aboutBio2,
   educationList = [],
   experienceList = [],
+  socialLinks = [],
 }: AboutSectionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeDetail, setActiveDetail] = useState<DetailModalItem>(null);
 
-  // Short bio matching the requested preview
+  const resolvedImage =
+    aboutImageUrl && aboutImageUrl.trim().length > 0
+      ? aboutImageUrl.trim()
+      : "/myimage.jpeg";
+
+  const compactHeading =
+    aboutHeading?.trim() || `About ${name.split(" ")[0] || "Aakanksha"}`;
+
   const shortBio =
+    aboutShortBio?.trim() ||
     "Computer Science undergraduate skilled in DSA and full-stack development, experienced in building RESTful APIs, scalable applications, and database-driven systems using Java, Python, JavaScript, React, Node.js, and PostgreSQL.";
 
-  // Expanded bio
+  const expandedHeading =
+    aboutExpandedHeading?.trim() ||
+    `Hey, I'm ${name.split(" ")[0] || "Aakanksha"}.`;
+
   const expandedBio1 =
+    aboutBio1?.trim() ||
     "I’m a Computer Science undergraduate with a strong foundation in DSA and full-stack development, experienced in building RESTful APIs, scalable applications, and database-driven systems using Java, Python, JavaScript, React, Node.js, and PostgreSQL.";
 
   const expandedBio2 =
+    aboutBio2?.trim() ||
     "I love turning complex computational challenges into elegant, efficient, and resilient software. When I'm not coding or participating in hackathons, you can find me exploring new web frameworks, practicing algorithmic problem solving, or experimenting with creative design interactions.";
+
+  const displayedSocials =
+    socialLinks.length > 0
+      ? socialLinks
+      : [
+          { id: "s1", platform: "LINKEDIN", url: "https://linkedin.com/in/aakanksha-k-poojari" },
+          { id: "s2", platform: "GITHUB", url: "https://github.com/aakankshakpoojari" },
+          { id: "s3", platform: "LEETCODE", url: "https://leetcode.com/aakankshakpoojari" },
+          { id: "s4", platform: "CODEFORCES", url: "https://codeforces.com/profile/aakankshakpoojari" },
+          { id: "s5", platform: "INSTAGRAM", url: "https://instagram.com/aakankshapoojari" },
+        ];
 
   return (
     <section
@@ -63,7 +99,7 @@ export function AboutSection({
           >
             {/* Heading */}
             <h2 className="hero-name-font text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#032306] tracking-tight">
-              About Aakanksha
+              {compactHeading}
             </h2>
 
             {/* Thumbnail + Short paragraph + READ MORE */}
@@ -71,7 +107,7 @@ export function AboutSection({
               {/* Left: Thumbnail Image */}
               <div className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 overflow-hidden border border-[#032306]/15 shadow-md bg-[#e5f1e8] shrink-0">
                 <Image
-                  src="/myimage.jpeg"
+                  src={resolvedImage}
                   alt={name}
                   fill
                   priority
@@ -120,7 +156,7 @@ export function AboutSection({
             <div className="lg:col-span-4 flex flex-col items-center lg:items-start space-y-6">
               <div className="relative w-full max-w-[320px] sm:max-w-[360px] aspect-[4/5] overflow-hidden border-[#032306]/15 shadow-xl bg-[#e5f1e8]">
                 <Image
-                  src="/myimage.jpeg"
+                  src={resolvedImage}
                   alt={name}
                   fill
                   priority
@@ -132,48 +168,17 @@ export function AboutSection({
 
               {/* Bottom Left Links */}
               <div className="flex flex-col space-y-2 text-xs sm:text-sm font-mono tracking-wider uppercase text-[#032306] font-bold pt-2">
-                <a
-                  href="https://linkedin.com/in/aakanksha-k-poojari"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
-                >
-                  LINKEDIN ↗
-                </a>
-                <a
-                  href="https://github.com/aakankshakpoojari"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
-                >
-                  GITHUB ↗
-                </a>
-                
-                <a
-                  href="https://leetcode.com/aakankshakpoojari"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
-                >
-                  LEETCODE ↗
-                </a>
-                <a
-                  href="https://codeforces.com/profile/aakankshakpoojari"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
-                >
-                  CODEFORCES ↗
-                </a>
-                
-                <a
-                  href="https://instagram.com/aakankshapoojari"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
-                >
-                  INSTAGRAM ↗
-                </a>
+                {displayedSocials.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#185c34] hover:underline underline-offset-4 transition-colors"
+                  >
+                    {link.platform.toUpperCase()} ↗
+                  </a>
+                ))}
                 {resumeUrl ? (
                   <a
                     href={resumeUrl}
@@ -201,7 +206,7 @@ export function AboutSection({
               {/* Header Title */}
               <div>
                 <h2 className="hero-name-font text-5xl sm:text-6xl md:text-7xl font-extrabold text-[#032306] tracking-tight mb-6">
-                  Hey, I&apos;m Aakanksha.
+                  {expandedHeading}
                 </h2>
                 <div className="space-y-4 text-base sm:text-lg md:text-[1.125rem] text-[#0c311c]/90 leading-relaxed">
                   <p>{expandedBio1}</p>

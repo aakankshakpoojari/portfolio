@@ -1,4 +1,13 @@
-import { getProfile, getEducation, getExperience, getProjects, getSkills } from "@/lib/data";
+import {
+  getProfile,
+  getEducation,
+  getExperience,
+  getProjects,
+  getSkills,
+  getAchievements,
+  getHackathons,
+  getSocialLinks,
+} from "@/lib/data";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { AboutSection } from "@/components/AboutSection";
@@ -6,27 +15,35 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { SideCreepers } from "@/components/SideCreepers";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { SkillsSection } from "@/components/SkillsSection";
+import { AchievementsSection } from "@/components/AchievementsSection";
+import { SocialsSection } from "@/components/SocialsSection";
 
 export const revalidate = 0; // Dynamic rendering for live updates
 
 export default async function HomePage() {
-  const [profile, educationList, experienceList, projects, skillsList] = await Promise.all([
+  const [
+    profile,
+    educationList,
+    experienceList,
+    projects,
+    skillsList,
+    achievementsList,
+    hackathonsList,
+    socialLinksList,
+  ] = await Promise.all([
     getProfile(),
     getEducation(),
     getExperience(),
     getProjects(),
     getSkills(),
+    getAchievements(),
+    getHackathons(),
+    getSocialLinks(),
   ]);
 
-  // Smart role detection: concise role in navbar
-  const isLongTagline = (text?: string | null) =>
-    (text && text.length > 25) || text?.includes("\n") || text?.toLowerCase().includes("frontend");
-
   const role =
-    profile.bio && !isLongTagline(profile.bio)
-      ? profile.bio
-      : profile.headline && !isLongTagline(profile.headline)
-      ? profile.headline
+    profile.headline && profile.headline.trim().length > 0 && profile.headline.trim().length <= 45
+      ? profile.headline.trim()
       : "Full Stack Developer";
 
   return (
@@ -47,10 +64,16 @@ export default async function HomePage() {
         {/* About Section with Expandable Views and Detail Cards */}
         <AboutSection
           name={profile.name || "Aakanksha"}
-          profileImageUrl={profile.profileImageUrl}
+          aboutImageUrl={profile.aboutImageUrl}
           resumeUrl={profile.resumeUrl}
+          aboutHeading={profile.aboutHeading}
+          aboutShortBio={profile.aboutShortBio}
+          aboutExpandedHeading={profile.aboutExpandedHeading}
+          aboutBio1={profile.aboutBio1}
+          aboutBio2={profile.aboutBio2}
           educationList={educationList}
           experienceList={experienceList}
+          socialLinks={socialLinksList}
         />
 
         {/* Projects Section */}
@@ -59,8 +82,21 @@ export default async function HomePage() {
         {/* Skills Section with Album Rail */}
         <SkillsSection skills={skillsList} />
 
+        {/* Achievements & Hackathons Section */}
+        <AchievementsSection
+          achievements={achievementsList}
+          hackathons={hackathonsList}
+        />
+
+        {/* Socials & Contact Section */}
+        <SocialsSection
+          socialLinks={socialLinksList}
+          email={profile.email}
+          location={profile.location}
+        />
+
         {/* Footer */}
-        <footer className="w-full max-w-7xl mx-auto px-6 py-8 text-center text-xs text-[#2a6842] font-medium z-10 border-t border-[#032306]/10 mt-12">
+        <footer className="w-full max-w-7xl mx-auto px-6 py-8 text-center text-xs text-[#2a6842] font-medium z-10 border-t border-[#032306]/10 mt-4">
           © {new Date().getFullYear()} {profile.name || "Aakanksha K Poojari"}
         </footer>
       </main>

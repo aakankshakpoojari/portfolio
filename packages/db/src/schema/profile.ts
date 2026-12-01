@@ -10,6 +10,12 @@ export const profile = pgTable("profile", {
   profileImageUrl: text("profile_image_url"),
   resumeUrl: text("resume_url"),
   email: varchar("email", { length: 255 }),
+  aboutHeading: varchar("about_heading", { length: 255 }),
+  aboutShortBio: text("about_short_bio"),
+  aboutExpandedHeading: varchar("about_expanded_heading", { length: 255 }),
+  aboutBio1: text("about_bio_1"),
+  aboutBio2: text("about_bio_2"),
+  aboutImageUrl: text("about_image_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
