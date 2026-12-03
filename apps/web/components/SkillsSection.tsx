@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import type { Skill } from "@portfolio/db";
-import { AlbumRail, type AlbumRailItem } from "@/components/ui/album-rail";
+import FolderFloat, { type FolderFloatItemObject } from "@/components/ui/FolderFloat";
 
 interface SkillsSectionProps {
   skills?: Skill[];
@@ -37,33 +37,46 @@ function getSkillBrandIcon(name: string): string | undefined {
 }
 
 export function SkillsSection({ skills }: SkillsSectionProps) {
-  // Format items from backend skills
-  const albumItems = useMemo<AlbumRailItem[]>(() => {
+  // Filter to only skills that have a logo, and group them into folders by category
+  const folderGroups = useMemo(() => {
     if (!skills || skills.length === 0) return [];
 
-    return skills.map((skill) => {
-      // Prioritize image URL from backend (Supabase icon column)
-      const iconUrl = skill.icon && skill.icon.trim().length > 0
-        ? skill.icon
-        : getSkillBrandIcon(skill.name);
+    const map = new Map<string, FolderFloatItemObject[]>();
 
-      return {
+    for (const skill of skills) {
+      const iconUrl =
+        skill.icon && skill.icon.trim().length > 0
+          ? skill.icon.trim()
+          : getSkillBrandIcon(skill.name);
+
+      // Skip any skill that does not have a logo
+      if (!iconUrl) continue;
+
+      const category = skill.category?.trim() || "Tech Stack";
+      const list = map.get(category) || [];
+      list.push({
         id: skill.id,
-        title: skill.name,
-        subtitle: skill.category,
+        label: skill.name,
+        subtitle: category,
         imageUrl: iconUrl,
-      };
-    });
+      });
+      map.set(category, list);
+    }
+
+    return Array.from(map.entries()).map(([category, items]) => ({
+      category,
+      items,
+    }));
   }, [skills]);
 
   return (
     <section
       id="skills"
-      className="w-full min-h-screen py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-striped-pattern-dark text-[#e5f1e8] relative z-20 flex flex-col justify-center overflow-hidden"
+      className="w-full min-h-[75vh] py-20 sm:py-28 px-6 sm:px-10 bg-striped-pattern-dark text-[#e5f1e8] relative z-20 flex flex-col justify-center overflow-visible"
     >
       <div className="w-full max-w-7xl mx-auto flex flex-col items-center">
         {/* Section Heading */}
-        <div className="text-center mb-6 sm:mb-10 select-none">
+        <div className="text-center mb-12 sm:mb-16 select-none">
           <span className="text-xs sm:text-sm font-mono tracking-widest uppercase text-emerald-400/80 mb-2.5 block">
             Technical Stack
           </span>
@@ -71,16 +84,42 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
             Skills &amp; Technologies
           </h2>
           <p className="mt-3 text-xs sm:text-sm text-emerald-100/60 font-mono tracking-wider">
-            Scroll or drag to flip through the skill cards
+            Hover over a folder to reveal the tech logos inside
           </p>
         </div>
 
-        {/* Album Rail Component */}
-        <AlbumRail
-          items={albumItems}
-          startIndex={0}
-          className="w-full"
-        />
+        {/* FolderFloat Grid */}
+        <div className="w-full flex flex-wrap items-end justify-center gap-x-10 gap-y-14 sm:gap-x-14 sm:gap-y-16 pt-4 pb-8">
+          {folderGroups.map((group) => (
+            <FolderFloat
+              key={group.category}
+              items={group.items}
+              label={group.category}
+              sublabel={`${group.items.length} ${group.items.length === 1 ? "skill" : "skills"}`}
+              trigger="hover"
+              closeOnSelect
+              physics
+              drift={0.5}
+              folderColor="#143d24"
+              frontColor="#1d5633"
+              paperColor="#f2f8f4"
+              itemColor="#ffffff"
+              itemTextColor="#032306"
+              labelColor="#f5f5f5"
+              width={210}
+              height={152}
+              radius={14}
+              spread={185}
+              lift={26}
+              tilt={8}
+              flapAngle={34}
+              restAngle={16}
+              openDuration={520}
+              stagger={45}
+              bounce={0.3}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
